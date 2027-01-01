@@ -48,3 +48,44 @@ fn open_themed_dropdowns_remain_pixel_identical_after_partial_repaints() {
         }
     }
 }
+
+#[test]
+fn changing_dropdown_labels_remain_pixel_identical_after_partial_repaints() {
+    for style in Look::ALL {
+        for dark in [false, true] {
+            for scale in [1.0, 1.5] {
+                for replace_options in [false, true] {
+                    let t = palette::styled(dark, Default::default(), TintMode::default(), style);
+                    let font = Font::with_name("Fira Sans");
+                    let a = Appearance::fixed(font, t);
+                    sk_iced_renderer_regression::assert_dropdown_label_changes(
+                        |label| {
+                            let options = if replace_options {
+                                vec![label]
+                            } else {
+                                sk_iced_renderer_regression::DROPDOWN_LABELS.to_vec()
+                            };
+                            let dropdown: Element<'_, ()> =
+                                Dropdown::new(a, options, Some(label), |_| ())
+                                    .width(350)
+                                    .text_size(13.333)
+                                    .padding(8)
+                                    .into();
+                            container(dropdown)
+                                .padding(20)
+                                .width(420)
+                                .height(100)
+                                .into()
+                        },
+                        &t.theme(),
+                        crate::theme::color(t.background),
+                        font,
+                        iced::advanced::graphics::text::FIRA_SANS_REGULAR,
+                        &format!("dropdown-label-{style:?}-{dark}-{replace_options}"),
+                        scale,
+                    );
+                }
+            }
+        }
+    }
+}
