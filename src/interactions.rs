@@ -187,7 +187,9 @@ impl App {
         if let Some(value) = &self.properties {
             let dialog = container(
                 sk_iced::components::DialogContent::new(
-                    sk_iced::components::scroll_area(text(value).size(13)).height(340),
+                    crate::typography::ui(t, self.motion)
+                        .scroll_pane(text(value).size(13))
+                        .height(340),
                 )
                 .title(text("Properties").size(22))
                 .actions(row![

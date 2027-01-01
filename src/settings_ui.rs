@@ -134,42 +134,9 @@ fn divider(t: Tokens) -> Element<'static, Message> {
         .into()
 }
 fn accent_choices(t: Tokens, selected: crate::palette::Accent) -> Element<'static, Message> {
-    let mut grid = sk_iced::components::ChoiceGrid::new(6).spacing(4);
-    for &accent in &crate::palette::Accent::ALL {
-        let active = accent == selected;
-        let swatch = container(iced::widget::Space::new())
-            .width(Fill)
-            .height(14)
-            .style(move |_| iced::widget::container::Style {
-                background: Some(color(accent.rgb()).into()),
-                border: iced::Border {
-                    radius: 3.into(),
-                    ..Default::default()
-                },
-                ..Default::default()
-            });
-        grid = grid.push(
-            sk_iced::components::Button::custom(
-                sk_iced::components::Appearance::fixed(crate::typography::font(), t),
-                crate::motion::Policy::DISABLED,
-                button(swatch)
-                    .width(Fill)
-                    .padding(3)
-                    .style(move |_, _| iced::widget::button::Style {
-                        background: Some(color(t.surface).into()),
-                        border: iced::Border {
-                            color: color(if active { t.text } else { t.border }),
-                            width: if active { 2.0 } else { 1.0 },
-                            radius: 5.into(),
-                        },
-                        ..Default::default()
-                    })
-                    .on_press(Message::AccentChoice(accent)),
-            )
-            .feedback(false),
-        );
-    }
-    container(grid).width(198).into()
+    crate::typography::ui(t, crate::motion::Policy::DISABLED)
+        .accent_picker(selected, Message::AccentChoice)
+        .into()
 }
 fn setting_card<'a>(
     t: Tokens,
@@ -485,28 +452,21 @@ pub fn view(app: &App) -> Element<'_, Message> {
     .style(t.button(false, false))
     .on_press(Message::RestoreDefaults);
     let body = container(
-        sk_iced::components::scroll_area(
-            container(content)
-                .style(move |_| iced::widget::container::Style {
-                    background: Some(color(t.background).into()),
-                    ..Default::default()
-                })
-                .padding(iced::Padding {
-                    top: 0.0,
-                    right: 12.0,
-                    bottom: 0.0,
-                    left: 12.0,
-                }),
-        )
-        .height(Fill)
-        .direction(iced::widget::scrollable::Direction::Vertical(
-            sk_iced::components::Scrollbar::new()
-                .width(6)
-                .scroller_width(6)
-                .spacing(4)
-                .build(),
-        ))
-        .style(t.scroll()),
+        crate::typography::ui(t, app.motion)
+            .scroll_pane(
+                container(content)
+                    .style(move |_| iced::widget::container::Style {
+                        background: Some(color(t.background).into()),
+                        ..Default::default()
+                    })
+                    .padding(iced::Padding {
+                        top: 0.0,
+                        right: 12.0,
+                        bottom: 0.0,
+                        left: 12.0,
+                    }),
+            )
+            .height(Fill),
     )
     .padding(iced::Padding {
         top: 6.0,
@@ -747,7 +707,9 @@ mod tests {
             &renderer,
             &layout::Limits::new(iced::Size::ZERO, iced::Size::new(198., 100.)),
         );
-        for row in node.children()[0].children() {
+        assert_eq!(node.children().len(), 3);
+        for row in node.children() {
+            assert_eq!(row.children().len(), 6);
             assert_eq!(row.size().width, 198.0);
             let last = row.children().last().unwrap().bounds();
             assert!((last.x + last.width - 198.0).abs() < 0.01);

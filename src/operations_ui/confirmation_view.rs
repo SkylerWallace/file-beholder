@@ -148,7 +148,9 @@ impl App {
             column![
                 text(heading).size(22),
                 text(detail).size(13),
-                sk_iced::components::scroll_area(paths).height(160),
+                crate::typography::ui(t, self.motion)
+                    .scroll_pane(paths)
+                    .height(160),
                 if confirmation.action == Action::Delete {
                     Element::from(
                         crate::typography::checkbox(self.dont_ask_again)

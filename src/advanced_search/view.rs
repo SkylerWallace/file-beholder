@@ -120,11 +120,15 @@ pub fn layer<'a>(app: &'a App, base: Element<'a, Message>) -> Element<'a, Messag
         ]
         .spacing(8),
     );
-    let dialog = container(sk_iced::components::scroll_area(fields).height(iced::Length::Shrink))
-        .padding(20)
-        .width(560)
-        .max_height(640)
-        .style(move |_| t.card(false));
+    let dialog = container(
+        crate::typography::ui(t, app.motion)
+            .scroll_pane(fields)
+            .height(iced::Length::Shrink),
+    )
+    .padding(20)
+    .width(560)
+    .max_height(640)
+    .style(move |_| t.card(false));
     sk_iced::components::Dialog::custom(
         base,
         sk_iced::components::DialogBackdrop::new(dialog)

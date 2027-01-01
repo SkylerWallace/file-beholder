@@ -141,18 +141,9 @@ pub fn layer<'a>(app: &'a App, base: Element<'a, Message>) -> Element<'a, Messag
     } else {
         column![text("No components match your filter.").size(14)]
     };
-    let body = sk_iced::components::scroll_area(container(content).padding(12).width(Fill))
-        .id("licenses-text")
-        .direction(scrollable::Direction::Vertical(
-            sk_iced::components::Scrollbar::new()
-                .width(6)
-                .scroller_width(6)
-                .spacing(4)
-                .build(),
-        ))
-        .height(Fill)
-        .width(Fill)
-        .style(t.scroll());
+    let body = typography::ui(t, app.motion)
+        .scroll_pane(container(content).padding(12).width(Fill))
+        .id("licenses-text");
     let footer = row![
         Space::new().width(Fill),
         components::quiet_button(text("Close"))
