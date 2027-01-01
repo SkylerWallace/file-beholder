@@ -82,7 +82,7 @@ Use stable Rust 1.88 or newer on Windows. MSVC builds require Visual Studio Buil
 
 ```powershell
 .\scripts\build.ps1
-.\dist\file-beholder-v0.1.0\file-beholder.exe
+.\dist\file-beholder-v0.1.1\file-beholder.exe
 ```
 
 No installation is required. Run the executable from a local folder or USB drive, including in Windows PE. Use a writable folder to save settings and imported sounds beside it. The pinned [sk-iced](https://github.com/SkylerWallace/sk-iced) UI dependency is fetched by Cargo; keep its matching renderer companion checkout beside this repository (source exports include it internally).

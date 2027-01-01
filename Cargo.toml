@@ -1,6 +1,6 @@
 [package]
 name = "file-beholder"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
 description = "A Windows multi-panel file manager built with Rust and Iced"

@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
+
+- File panels now use shared virtual tables, selectable rows and path fields.
+- Settings and dialogs use the shared accent picker and custom scrollbars.
+- Transfer jobs show progress and controls in individual cards.
+- Updated the shared software renderer and added a regression test for dropdown repainting.
+
+## 0.1.0
 
 - Multi-panel file browsing with tabs, edge docking and remembered workspaces.
 - Configurable columns, sorting, search and cancellable size scans.

@@ -1,7 +1,7 @@
 {
   "target": "x86_64-pc-windows-gnu",
   "renderer_snapshot_sha256": "a685128dad2c4862271f6f5611604a1f66b817cf5af749631349d93f2809a36a",
-  "lock_sha256": "7e5dc45623c8d07879a40152b83811e1c8335d9527cab616a7e1c7f61df7433b",
+  "lock_sha256": "a4acef0f8810ce628ed7c19ba81e589fc1f35fd86c8eaf7702697a9c66ca90c2",
   "components": [
     {
       "title": "adler2 2.0.1",
