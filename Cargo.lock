@@ -2052,7 +2052,7 @@ checksum = "33f4fe9184a62d842c9ef383018f3306d8ba224fd9d836f56d7288308847c256"
 [[package]]
 name = "sk-iced"
 version = "0.1.0"
-source = "git+https://github.com/SkylerWallace/sk-iced?rev=9b07703f15d44abf82622851aa68385749d2274e#9b07703f15d44abf82622851aa68385749d2274e"
+source = "git+https://github.com/SkylerWallace/sk-iced?rev=ef887a057ca3edf1c3e3a9ce507af94eaee2f634#ef887a057ca3edf1c3e3a9ce507af94eaee2f634"
 dependencies = [
  "iced_core",
  "iced_renderer",
@@ -2067,6 +2067,7 @@ dependencies = [
  "iced_core",
  "iced_graphics",
  "iced_renderer",
+ "iced_tiny_skia",
  "iced_widget",
  "tiny-skia",
 ]

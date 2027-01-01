@@ -7,7 +7,7 @@ description = "A Windows multi-panel file manager built with Rust and Iced"
 license = "MIT"
 
 [dependencies]
-sk-iced = { version = "=0.1.0", git = "https://github.com/SkylerWallace/sk-iced", rev = "9b07703f15d44abf82622851aa68385749d2274e", features = ["animations", "svg", "components", "icons"] }
+sk-iced = { version = "=0.1.0", git = "https://github.com/SkylerWallace/sk-iced", rev = "ef887a057ca3edf1c3e3a9ce507af94eaee2f634", features = ["animations", "svg", "components", "icons"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 blake3 = "1.8"
@@ -47,3 +47,10 @@ opt-level = 1
 
 [profile.dev.package.sk-iced]
 opt-level = 1
+
+[profile.dev.package.iced_tiny_skia]
+opt-level = 3
+[profile.dev.package.tiny-skia]
+opt-level = 3
+[profile.dev.package.tiny-skia-path]
+opt-level = 3

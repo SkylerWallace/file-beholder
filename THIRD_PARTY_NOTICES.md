@@ -30,9 +30,9 @@ Windows Shell association artwork is supplied by the installed operating system 
 
 ## sk-iced 0.1.0
 
-The shared UI library is pinned to revision `9b07703f15d44abf82622851aa68385749d2274e` in Cargo.toml and Cargo.lock. Its published Apache-2.0/MIT license texts and NOTICE are retained unchanged under `docs/licenses/sk-iced` and in the dependency inventory. Historical product names inside those upstream notices refer to that pinned library distribution.
+The shared UI library is pinned to revision `ef887a057ca3edf1c3e3a9ce507af94eaee2f634` in Cargo.toml and Cargo.lock. Its published Apache-2.0/MIT license texts and NOTICE are retained unchanged under `docs/licenses/sk-iced` and in the dependency inventory. Historical product names inside those upstream notices refer to that pinned library distribution.
 
-Matching source is available at https://github.com/SkylerWallace/sk-iced/tree/9b07703f15d44abf82622851aa68385749d2274e.
+Matching source is available at https://github.com/SkylerWallace/sk-iced/tree/ef887a057ca3edf1c3e3a9ce507af94eaee2f634.
 
 ## Fonts
 
