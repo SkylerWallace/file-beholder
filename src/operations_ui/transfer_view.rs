@@ -151,49 +151,40 @@ impl App {
                 .delay(std::time::Duration::from_secs(1)),
             );
         }
-        content = content.push(sk_iced::components::ExpandableCard::reveal(
-            self.queue_expanded,
-            self.motion,
-            move || {
-                let mut jobs = column![compact_action(
-                    self.motion,
-                    "File operations history",
-                    Some(Message::ShowActivity(None)),
-                    false
-                )]
-                .spacing(8);
-                if self.jobs.is_empty() {
-                    jobs = jobs.push(
-                        text(if self.notice.is_empty() {
-                            "No transfers"
-                        } else {
-                            &self.notice
-                        })
-                        .size(12),
-                    );
-                }
-                for job in &self.jobs {
-                    jobs = jobs.push(self.transfer_job(job, width, t));
-                }
-                container(
-                    sk_iced::components::scroll_area(
+        content =
+            content.push(sk_iced::components::ExpandableCard::reveal(
+                self.queue_expanded,
+                self.motion,
+                move || {
+                    let mut jobs = column![compact_action(
+                        self.motion,
+                        "File operations history",
+                        Some(Message::ShowActivity(None)),
+                        false
+                    )]
+                    .spacing(8);
+                    if self.jobs.is_empty() {
+                        jobs = jobs.push(
+                            text(if self.notice.is_empty() {
+                                "No transfers"
+                            } else {
+                                &self.notice
+                            })
+                            .size(12),
+                        );
+                    }
+                    for job in &self.jobs {
+                        jobs = jobs.push(self.transfer_job(job, t));
+                    }
+                    container(crate::typography::ui(t, self.motion).scroll_pane(
                         container(jobs).padding(t.visual.button.normal.shadow_padding()),
-                    )
-                    .direction(iced::widget::scrollable::Direction::Vertical(
-                        sk_iced::components::Scrollbar::new()
-                            .width(6)
-                            .scroller_width(6)
-                            .spacing(4)
-                            .build(),
                     ))
-                    .style(t.scroll()),
-                )
-                .padding([0, 10])
-                .height(iced::Length::Shrink)
-                .height(iced::Length::Fixed(list_height))
-                .into()
-            },
-        ));
+                    .padding([0, 10])
+                    .height(iced::Length::Shrink)
+                    .height(iced::Length::Fixed(list_height))
+                    .into()
+                },
+            ));
         let card = sk_iced::components::Surface::new(
             sk_iced::components::Appearance::fixed(crate::typography::font(), t),
             container(content)
@@ -215,51 +206,32 @@ impl App {
     fn transfer_job<'a>(
         &'a self,
         job: &'a transfers::Job,
-        width: f32,
         t: theme::Tokens,
     ) -> Element<'a, Message> {
-        let job_available = (width - 104.0).max(324.0);
-        let job_label = transfer_label_width(job_available);
-        let mut summary = row![].spacing(0).align_y(iced::Center);
-        if job_label > 0.0 {
-            summary = summary.push(transfer_label(
+        let p = &job.progress;
+        let (bytes, rate) = transfer_stats(p, self.preferences.size_units);
+        let mut card = crate::typography::ui(t, self.motion)
+            .job_progress_card(
                 format!(
-                    "{} · {} items",
+                    "{} · {} items · {}",
                     job.request.kind.label(),
-                    job.request.sources.len()
+                    job.request.sources.len(),
+                    job.state
                 ),
-                job_label,
-                12.0,
-            ));
-        }
-        summary = summary
-            .push(queue_meter_sized(
-                job.progress.percent(),
-                job.state,
-                job.progress.eta,
-                t,
-                Some(&job.progress),
-                self.preferences.size_units,
-                job_available - job_label,
-            ))
-            .push(Space::new().width(10))
-            .push(compact_action(
-                self.motion,
-                "Cancel",
-                (job.report.is_none()).then_some(Message::CancelTransfer(job.id)),
-                false,
-            ));
-        let mut details = column![
-            summary,
-            container(
-                text(&job.progress.status)
-                    .size(11)
-                    .wrapping(iced::widget::text::Wrapping::None)
+                p.percent() / 100.,
+                format!("{bytes} · {}", p.status),
             )
-            .width(Fill)
-            .clip(true)
-        ]
-        .spacing(3);
+            .tone(transfer_tone(job.state, t))
+            .rate(rate);
+        if let Some(s) = p.eta {
+            card = card.eta(format!("{}:{:02} left", s / 60, s % 60));
+        }
+        if job.report.is_none() {
+            card = card.on_cancel(Message::CancelTransfer(job.id));
+        } else if job.has_retryable_issues() {
+            card = card.on_retry(Message::RetryAllTransferIssues(job.id));
+        }
+        let mut details = column![card].spacing(4);
         if let Some(report) = &job.report {
             if !report.completed_sources.is_empty() {
                 details = details.push(compact_action(
@@ -286,14 +258,7 @@ impl App {
                             Some(Message::ToggleTransferIssues(job.id)),
                             false
                         ),
-                        text(format!("{} items", report.issues.len())).size(12),
-                        compact_action(
-                            self.motion,
-                            "Retry All",
-                            job.has_retryable_issues()
-                                .then_some(Message::RetryAllTransferIssues(job.id)),
-                            false
-                        )
+                        text(format!("{} items", report.issues.len())).size(12)
                     ]
                     .spacing(10)
                     .align_y(iced::Center),
@@ -301,10 +266,7 @@ impl App {
             }
         }
 
-        container(details)
-            .padding([6, 8])
-            .style(move |_| t.card(false))
-            .into()
+        details.into()
     }
 }
 #[cfg(test)]
@@ -383,6 +345,15 @@ pub(super) fn meter_columns(width: f32) -> MeterColumns {
         bar: (width - 378.0).max(MIN_TRANSFER_BAR),
     }
 }
+fn transfer_tone(status: &str, t: theme::Tokens) -> u32 {
+    if status.to_lowercase().contains("error") {
+        t.warning
+    } else if matches!(status, "Completed" | "Complete") {
+        t.success
+    } else {
+        t.accent
+    }
+}
 pub(super) fn queue_meter_sized<'a>(
     percent: f32,
     status: &str,
@@ -398,14 +369,9 @@ pub(super) fn queue_meter_sized<'a>(
     let eta_width = columns.eta;
     let details = stats_width >= 158.0;
     let narrow = eta_width < 58.0;
-    let tone = if status.to_lowercase().contains("error") {
-        t.warning
-    } else if matches!(status, "Completed" | "Complete") {
-        t.success
-    } else {
-        t.accent
-    };
+    let tone = transfer_tone(status, t);
     let percent = percent.clamp(0.0, 100.0);
+    // The compact aggregate meter keeps its percentage against the right edge.
     let face = |ink| -> Element<'a, Message> {
         container(text(format!("{percent:.0}%")).size(11).color(ink))
             .padding([0, 8])
