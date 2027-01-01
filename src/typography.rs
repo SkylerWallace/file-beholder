@@ -30,6 +30,12 @@ pub fn text_role<'a>(
 ) -> iced::widget::Text<'a> {
     profile().text(role, content)
 }
+pub fn ui(
+    t: crate::theme::Tokens,
+    motion: sk_iced::motion::Policy,
+) -> sk_iced::components::UiContext {
+    context(sk_iced::components::Appearance::fixed(font(), t), motion)
+}
 pub fn context(
     appearance: sk_iced::components::Appearance,
     motion: sk_iced::motion::Policy,

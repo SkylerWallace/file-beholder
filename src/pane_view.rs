@@ -55,23 +55,8 @@ impl<'a> FilePane<'a> {
         let visible = app.preferences.columns.visible();
         let headers = self.headers(&visible, columns, extension_width, scale);
         let listing = self.listing(visible, columns, extension_width, total);
-        let table = container(horizontal_rail::view(
-            sk_iced::components::scroll_area(
-                sk_iced::components::DataTable::new(headers, listing)
-                    .width(table_width)
-                    .height(Fill)
-                    .build(),
-            )
-            .direction(iced::widget::scrollable::Direction::Horizontal(
-                sk_iced::components::Scrollbar::hidden().build(),
-            ))
-            .width(Fill)
-            .height(Fill)
-            .style(t.scroll())
-            .into(),
-            table_width,
-        ))
-        .padding([0, 6]);
+        let ui = typography::ui(t, app.motion);
+        let table = container(ui.wide_table(headers, listing, table_width)).padding([0, 6]);
         let status = if let Some(error) = &p.error {
             format!("Cannot read directory: {error}")
         } else {
@@ -84,12 +69,13 @@ impl<'a> FilePane<'a> {
             )
         };
         let title = Self { width, ..self }.tabs();
-        let address = text_input("Directory path or %VARIABLE%", &p.address)
-            .on_input(move |s| Message::Address(id, s))
+        // Keep the address marker on the editor alone. The ribbon actions
+        // have their own tooltips and must trigger blur when clicked.
+        let address = ui
+            .path_bar(&p.address, move |s| Message::Address(id, s))
+            .placeholder("Directory path or %VARIABLE%")
             .on_submit(Message::Go(id))
-            .size(13)
-            .line_height(iced::widget::text::LineHeight::Absolute(16.0.into()))
-            .padding([6, 7]);
+            .on_cancel(Message::AddressBlur(id));
         let address = tab_drag::mark(address.into(), tab_drag::Marker::address(id));
         tab_drag::mark(
             container(

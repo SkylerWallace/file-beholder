@@ -12,7 +12,6 @@ mod file_clipboard;
 mod file_properties;
 mod header_drag;
 mod highlight;
-mod horizontal_rail;
 mod interactions;
 mod jump_navigation;
 mod motion;

@@ -325,46 +325,15 @@ pub fn file_row<'a, M: Clone + 'a>(
             };
         content = content.push(cell);
     }
-    sk_iced::components::Button::custom(
-        appearance(),
-        crate::motion::Policy::DISABLED,
-        button(content)
-            .height(row_height)
-            .padding([if compact { 0.5 } else { scale }, 6. * spacing_scale])
-            .width(Fill)
-            .on_press(message)
-            .style(move |theme, status| {
-                let t = tokens(theme);
-                let amount = if selected {
-                    t.opacity_selected
-                } else {
-                    match status {
-                        button::Status::Hovered => t.opacity_hover,
-                        button::Status::Pressed => t.opacity_pressed,
-                        _ => {
-                            if alternate {
-                                0.035
-                            } else {
-                                0.0
-                            }
-                        }
-                    }
-                };
-                button::Style {
-                    background: Some(
-                        blend(t.surface, if selected { t.accent } else { t.text }, amount).into(),
-                    ),
-                    text_color: color(t.secondary).scale_alpha(if hidden { 0.6 } else { 1.0 }),
-                    border: Border {
-                        radius: 3.0.into(),
-                        ..Default::default()
-                    },
-                    ..Default::default()
-                }
-            }),
-    )
-    .feedback(false)
-    .into()
+    crate::typography::context(appearance(), crate::motion::Policy::DISABLED)
+        .selectable_row(content)
+        .height(row_height)
+        .padding([if compact { 0.5 } else { scale }, 6. * spacing_scale])
+        .selected(selected)
+        .alternate(alternate)
+        .dimmed(hidden)
+        .on_press(message)
+        .into()
 }
 
 pub fn tab_add<'a, M: Clone + 'a>(policy: crate::motion::Policy, message: M) -> Element<'a, M> {
@@ -539,7 +508,12 @@ mod density_rendering_tests {
                 &layout::Limits::new(iced::Size::ZERO, iced::Size::new(1000., 100.)),
             );
             assert!((node.size().height - height).abs() < 0.01);
-            let name = &node.children()[0].children()[0];
+            // Walk through the selectable row's clipping and cell wrappers.
+            let mut name = &node;
+            while let [child] = name.children() {
+                name = child;
+            }
+            assert_eq!(name.children().len(), 2, "name cell has an icon and text");
             assert!(
                 (name.children()[0].size().height - if percent == 75 { 16.0 } else { 18. * scale })
                     .abs()

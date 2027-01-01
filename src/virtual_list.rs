@@ -42,8 +42,8 @@ pub fn file_list_revealed<'a, M: 'a>(
     row: impl Fn(usize) -> Element<'a, M> + 'a,
     on_double: impl Fn(usize) -> M + 'a,
 ) -> Element<'a, M> {
-    sk_iced::components::VirtualList::new(appearance(), len, identity, row)
-        .row_height(height)
+    crate::typography::context(appearance(), crate::motion::Policy::DISABLED)
+        .virtual_list(len, identity, height, row)
         .reveal(reveal)
         .on_double_click(on_double)
         .event_hook(profile)
